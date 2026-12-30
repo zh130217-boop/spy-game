@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spy Game</title>
+<style>
+:root{--bg:#102a33;--card:#18404b;--ink:#f4efe2;--mut:#9fbcc0;--gold:#f2b134;--red:#e4574c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 16px 40px}
+#app{max-width:460px;margin:auto}
+h1{font-size:34px;margin:8px 0;color:var(--gold)}h2{margin:10px 0}h3{margin:22px 0 8px;text-align:left;font-size:16px;color:var(--mut)}
+button,input,textarea,select{font:inherit;border-radius:12px;border:1px solid #38646f;background:var(--card);color:var(--ink);padding:11px 14px}
+input,textarea,select{width:100%;margin:4px 0}
+button.big{display:block;width:100%;background:var(--gold);color:#1d1a10;border:0;font-weight:700;font-size:19px;padding:15px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.on{background:var(--gold);color:#1d1a10;border-color:var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;margin:6px 0;gap:8px}
+.file{background:var(--card);border-top:6px solid var(--gold);border-radius:6px 18px 18px 18px;padding:28px 16px;margin:18px 0;min-height:320px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.em{font-size:120px;line-height:1.3}.file img{max-width:100%;max-height:240px;border-radius:12px}
+.word{font-size:32px;font-weight:700}.spy{color:var(--red)}
+.time{font-size:76px;font-weight:700;font-variant-numeric:tabular-nums}
+small{color:var(--mut)}
+</style></head><body><div id="app"></div>
+<script>
+const BASE={
+food:["খাবার ও ফল","Food & fruit","🍎আপেল,Apple;🥭আম,Mango;🍌কলা,Banana;🍉তরমুজ,Watermelon;🍍আনারস,Pineapple;🍇আঙুর,Grapes;🍚ভাত,Rice;🍕পিৎজা,Pizza;🍔বার্গার,Burger;🍦আইসক্রিম,Ice cream;🎂কেক,Cake;🥚ডিম,Egg;🐟মাছ,Fish;🥥নারকেল,Coconut;🍟ফ্রেঞ্চ ফ্রাই,French fries;🍜নুডলস,Noodles;🍫চকলেট,Chocolate;🥛দুধ,Milk;🍞রুটি,Bread;🍗মুরগির মাংস,Chicken;🍯মধু,Honey;🍊কমলা,Orange;🍓স্ট্রবেরি,Strawberry;🥕গাজর,Carrot;🍵চা,Tea"],
+place:["জায়গা","Places","🏫স্কুল,School;🏥হাসপাতাল,Hospital;✈️বিমানবন্দর,Airport;🏖️সমুদ্র সৈকত,Beach;🕌মসজিদ,Mosque;🏦ব্যাংক,Bank;🚉রেল স্টেশন,Train station;🏟️স্টেডিয়াম,Stadium;🏞️পার্ক,Park;🏨হোটেল,Hotel;📚লাইব্রেরি,Library;🛒বাজার,Market;🎬সিনেমা হল,Cinema;🏛️জাদুঘর,Museum;🏖️সুইমিং পুল,Swimming pool;🏢অফিস,Office;🛍️শপিং মল,Shopping mall;🚒ফায়ার স্টেশন,Fire station;🛣️বাস স্ট্যান্ড,Bus station;🌳চিড়িয়াখানা,Zoo;🏰দুর্গ,Castle;🏕️ক্যাম্পিং সাইট,Camping site;🏟️কনসার্ট হল,Concert hall;🏫বিশ্ববিদ্যালয়,University;🚢বন্দর,Port"],
+animal:["প্রাণী","Animals","🐅বাঘ,Tiger;🦁সিংহ,Lion;🐘হাতি,Elephant;🐄গরু,Cow;🐐ছাগল,Goat;🐈বিড়াল,Cat;🐕কুকুর,Dog;🐒বানর,Monkey;🐍সাপ,Snake;🐊কুমির,Crocodile;🦜টিয়া,Parrot;🐸ব্যাঙ,Frog;🦒জিরাফ,Giraffe;🐼পান্ডা,Panda;🐻ভালুক,Bear;🦓জেব্রা,Zebra;🐬ডলফিন,Dolphin;🦈হাঙর,Shark;🐧পেঙ্গুইন,Penguin;🦅ঈগল,Eagle;🐪উট,Camel;🦌হরিণ,Deer;🐢কচ্ছপ,Turtle;🦋প্রজাপতি,Butterfly;🐎ঘোড়া,Horse"],
+job:["পেশা ও জিনিসপত্র","Jobs & objects","👨‍⚕️ডাক্তার,Doctor;👩‍🏫শিক্ষক,Teacher;👮পুলিশ,Police;👨‍🌾কৃষক,Farmer;👨‍🍳রাঁধুনি,Chef;👨‍✈️পাইলট,Pilot;☂️ছাতা,Umbrella;⌚ঘড়ি,Watch;📱মোবাইল,Mobile;🔑চাবি,Key;👓চশমা,Glasses;✂️কাঁচি,Scissors;🚲সাইকেল,Bicycle;🧑‍🚒ফায়ার ফাইটার,Firefighter;🧑‍🔬বিজ্ঞানী,Scientist;🧑‍🎨শিল্পী,Artist;🎸গিটার,Guitar;💻কম্পিউটার,Computer;📷ক্যামেরা,Camera;🧳স্যুটকেস,Suitcase;🪥টুথব্রাশ,Toothbrush;🧹ঝাড়ু,Broom;🔦টর্চলাইট,Flashlight;🎒ব্যাগ,Backpack;🛠️হাতুড়ি,Hammer"],
+character:["ক্যারেক্টার","Characters","🟣থেনস,Thanos;🕷️স্পাইডার-ম্যান,Spider-Man;🛡️ক্যাপ্টেন আমেরিকা,Captain America;🦾আয়রন ম্যান,Iron Man;⚡থর,Thor;💚হাল্ক,Hulk;🖤ব্ল্যাক প্যান্থার,Black Panther;🧙ডক্টর স্ট্রেঞ্জ,Doctor Strange;🕸️ভেনম,Venom;🦝রকেট,Rocket;🌌গ্যালাকটাস,Galactus;🧊লোকি,Loki;🦸ক্যাপ্টেন মার্ভেল,Captain Marvel;🐜অ্যান্ট-ম্যান,Ant-Man;🔴ডেডপুল,Deadpool;🧬উলভারিন,Wolverine;🎬হিরো আলম,Hiro Alam;🎬ডিপজল,Dipjol;🕌মিজানুর রহমান আজহারী,Mizanur Rahman Azhari;🕌জাকির নায়েক,Zakir Naik;🏛️শেখ হাসিনা,Sheikh Hasina;🏛️জোহরান মামদানি,Zohran Mamdani;⚽ক্রিশ্চিয়ানো রোনালদো,Cristiano Ronaldo;⚽লিওনেল মেসি,Lionel Messi;🎬সালমান খান,Salman Khan;🎬শাহরুখ খান,Shah Rukh Khan;🎬আমির খান,Aamir Khan;🎬অমিতাভ বচ্চন,Amitabh Bachchan;🎬ডোয়াইন জনসন,Dwayne Johnson;🎬টম ক্রুজ,Tom Cruise;🎬জ্যাকি চ্যান,Jackie Chan;🎬রবার্ট ডাউনি জুনিয়র,Robert Downey Jr.;🎤এ আর রহমান,A. R. Rahman;🎤এড শিরান,Ed Sheeran;🎤টেইলর সুইফট,Taylor Swift;🏏বিরাট কোহলি,Virat Kohli;🏏সাকিব আল হাসান,Shakib Al Hasan;🏏মাশরাফি বিন মর্তুজা,Mashrafe Bin Mortaza;🏏এম এস ধোনি,MS Dhoni;🏀লেব্রন জেমস,LeBron James;🏛️ডোনাল্ড ট্রাম্প,Donald Trump;🚀ইলন মাস্ক,Elon Musk;💻মার্ক জাকারবার্গ,Mark Zuckerberg;🧠আলবার্ট আইনস্টাইন,Albert Einstein;🕌আব্দুর রাজ্জাক বিন ইউসুফ,Abdur Razzaq Bin Yusuf;🕌জামশেদ মজুমদার,Jamshed Majumdar;🎙️জো রোগান,Joe Rogan;🎬রণবীর কাপুর,Ranbir Kapoor;🎬আলিয়া ভাট,Alia Bhatt;🏛️নরেন্দ্র মোদি,Narendra Modi;🏛️মুহাম্মদ ইউনূস,Muhammad Yunus;🎬প্রিয়াঙ্কা চোপড়া,Priyanka Chopra;🎬দীপিকা পাড়ুকোন,Deepika Padukone;🎬রণবীর সিং,Ranveer Singh;⚽নেইমার,Neymar;🏎️লুইস হ্যামিল্টন,Lewis Hamilton;🎾নোভাক জোকোভিচ,Novak Djokovic;🎤জাস্টিন বিবার,Justin Bieber;🎤শাকিরা,Shakira;🧑‍💻স্যাম অল্টম্যান,Sam Altman;🧑‍💻বিল গেটস,Bill Gates;🧑‍💻স্টিভ জবস,Steve Jobs;🏛️বারাক ওবামা,Barack Obama;🏛️ভ্লাদিমির পুতিন,Vladimir Putin;🏛️কিয়ার স্টারমার,Keir Starmer;🏛️জাস্টিন ট্রুডো,Justin Trudeau;🕌মাওলানা তারিক জামিল,Tariq Jamil;🕌ওমর সুলাইমান,Omar Suleiman;🕌মুফতি মেনক,Mufti Menk;🧑‍🎤ইয়াদি,Yadi;🎬জামশেদ মজুমদার,Jamshed Majumdar"],
+};
+const QUESTION_BANK={
+food:["এটি সাধারণত মিষ্টি, নোনতা নাকি ঝাল?","এটি কি গরম খাওয়া হয়?","এটি কি ঠান্ডা করে খাওয়া যায়?","এটি কি সকালের নাশতায় চলে?","এটি কি রান্না করতে হয়?","এটি কি ফলের মধ্যে পড়ে?","এটি কি পানীয়?","এটি কি রাস্তার খাবার হিসেবে পরিচিত?","এটি কি ঘরে সহজে বানানো যায়?","এটি কি শিশুদেরও পছন্দ হতে পারে?","এটি কি সাধারণত চামচ দিয়ে খাওয়া হয়?","এটি কি হাতে নিয়ে খাওয়া যায়?","এটি কি উৎসব বা অনুষ্ঠানে পরিবেশন করা হয়?","এটি কি ফ্রিজে রাখা হয়?","এটি কি মশলা দিয়ে তৈরি হয়?","এটি কি দুধ দিয়ে বানানো হতে পারে?","এটি কি ভাজা হয়?","এটি কি বেক করা হয়?","এটি কি অন্য খাবারের সঙ্গে মিশিয়ে খাওয়া হয়?","এটি কি বাংলাদেশে খুব পরিচিত?","এটি কি সাধারণত প্যাকেটজাত অবস্থায় পাওয়া যায়?","এটি কি প্রাকৃতিকভাবে গাছে জন্মায়?","এটির কি খোসা ছাড়াতে হয়?","এটি কি খাবারের মূল পদ হতে পারে?","এটি কি মিষ্টান্ন হিসেবে খাওয়া হয়?"],
+place:["এখানে কি সাধারণ মানুষ নিয়মিত যায়?","এখানে কি টিকিট লাগে?","এটি কি সাধারণত শহরের মধ্যে থাকে?","এখানে কি অনেক মানুষ একসঙ্গে জড়ো হয়?","এখানে কি বসার ব্যবস্থা থাকে?","এখানে কি খাবার পাওয়া যায়?","এখানে কি কর্মচারী কাজ করেন?","এখানে কি রাতে যাওয়া যায়?","এখানে কি শিশুদের যাওয়া উপযোগী?","এখানে কি নিরাপত্তাকর্মী থাকে?","এটি কি খোলা জায়গা?","এটি কি ছাদের নিচে?","এখানে কি গাড়ি পার্কিংয়ের ব্যবস্থা থাকে?","এখানে কি ছবি তোলা জনপ্রিয়?","এখানে কি নির্দিষ্ট নিয়ম মানতে হয়?","এখানে কি মানুষ শেখার জন্য যায়?","এখানে কি চিকিৎসা বা সেবা দেওয়া হয়?","এখানে কি কেনাকাটা করা যায়?","এখানে কি খেলাধুলা হয়?","এখানে কি ভ্রমণকারীরা যায়?","এটি কি খুব ব্যস্ত জায়গা?","এখানে কি কর্মদিবসে বেশি ভিড় হয়?","এখানে কি প্রবেশের নির্দিষ্ট সময় আছে?","এটি কি দেশের পরিচিত একটি জায়গা?","এখানে কি গণপরিবহনে যাওয়া যায়?"],
+animal:["এটি কি স্থলে থাকে?","এটি কি পানিতে থাকতে পারে?","এটি কি উড়তে পারে?","এটি কি পোষা প্রাণী হিসেবে রাখা হয়?","এটি কি বন্য প্রাণী?","এটি কি সাধারণত ঘাস খায়?","এটি কি অন্য প্রাণী শিকার করে?","এটির কি চারটি পা আছে?","এটির কি লেজ আছে?","এটি কি ডিম পাড়ে?","এটি কি বাচ্চা জন্ম দেয়?","এটি কি দ্রুত দৌড়াতে পারে?","এটি কি আকারে বড়?","এটি কি দলবদ্ধভাবে থাকে?","এটি কি রাতে বেশি সক্রিয়?","এটি কি জঙ্গলে দেখা যায়?","এটি কি মানুষের জন্য উপকারী?","এটি কি বিপজ্জনক হতে পারে?","এটির কি ডানা আছে?","এটির কি আঁশ আছে?","এটি কি গৃহপালিত?","এটি কি গাছে উঠতে পারে?","এটি কি দীর্ঘ সময় পানির নিচে থাকতে পারে?","এটি কি বাংলাদেশে দেখা যায়?","এটির কি বিশেষ কোনো ডাক আছে?"],
+job:["এই পেশায় কি বিশেষ প্রশিক্ষণ লাগে?","এই কাজ কি অফিসে করা হয়?","এই পেশায় কি ইউনিফর্ম পরতে হয়?","এই কাজ কি মানুষের সেবা করে?","এই পেশায় কি শারীরিক পরিশ্রম আছে?","এই কাজে কি কম্পিউটার ব্যবহার হয়?","এই পেশায় কি রাতে কাজ করতে হতে পারে?","এই কাজ কি দলবদ্ধভাবে করা হয়?","এই পেশায় কি ঝুঁকি আছে?","এই কাজ কি সৃজনশীলতা চায়?","এই পেশায় কি গণিত জানা দরকার?","এই কাজে কি মানুষের সঙ্গে কথা বলতে হয়?","এই পেশায় কি লাইসেন্স লাগে?","এই কাজ কি ঘরে বসে করা যায়?","এই পেশায় কি অভিজ্ঞতা গুরুত্বপূর্ণ?","এই জিনিসটি কি বিদ্যুতে চলে?","এটি কি হাতে ধরে ব্যবহার করা হয়?","এটি কি দৈনন্দিন জীবনে কাজে লাগে?","এটি কি সহজে বহন করা যায়?","এটি কি ব্যাটারিতে চলে?","এটি কি রান্নাঘরে পাওয়া যায়?","এটি কি স্কুলে ব্যবহার হয়?","এটি কি ধাতু দিয়ে তৈরি হতে পারে?","এটি কি ভেঙে গেলে মেরামত করা যায়?","এটি কি প্রায় প্রতিটি বাড়িতে থাকে?"],
+character:["তিনি কি বাস্তব ব্যক্তি, নাকি কাল্পনিক চরিত্র?","তিনি কি অভিনয়ের জন্য পরিচিত?","তিনি কি খেলাধুলার সঙ্গে যুক্ত?","তিনি কি রাজনীতির সঙ্গে যুক্ত?","তিনি কি ধর্মীয় বক্তা বা শিক্ষক হিসেবে পরিচিত?","তিনি কি কোনো সিনেমা বা সিরিজে আছেন?","তিনি কি সুপারহিরো জগতের চরিত্র?","তার কি বিশেষ কোনো ক্ষমতা আছে?","তিনি কি কোনো দলের সদস্য?","তিনি কি আন্তর্জাতিকভাবে পরিচিত?","তিনি কি দক্ষিণ এশিয়ার?","তিনি কি সামাজিক মাধ্যমে জনপ্রিয়?","তিনি কি পুরুষ?","তিনি কি বর্তমানে জীবিত?","তিনি কি কোনো পুরস্কার পেয়েছেন?","তিনি কি টেলিভিশন বা অনলাইনে বক্তব্য দেন?","তিনি কি গান বা বিনোদন জগতের সঙ্গে যুক্ত?","তিনি কি ব্যবসা বা প্রযুক্তির সঙ্গে যুক্ত?","তিনি কি কোনো দেশের নেতৃত্ব দিয়েছেন বা দেন?","তিনি কি ফুটবলের সঙ্গে যুক্ত?","তিনি কি ক্রিকেটের সঙ্গে যুক্ত?","তিনি কি মার্ভেল ইউনিভার্সের অংশ?","তার কি নিজস্ব ভক্তগোষ্ঠী আছে?","তিনি কি কোনো বিখ্যাত উক্তির জন্য পরিচিত?","তার নাম কি বিশ্বজুড়ে অনেকেই চেনে?","তিনি কি কোনো বিখ্যাত পরিবারের সদস্য?","তিনি কি সামাজিক বা রাজনৈতিক বিষয়ে মত দেন?","তিনি কি চলচ্চিত্র পরিচালনা বা প্রযোজনার সঙ্গে যুক্ত?","তিনি কি কোনো কাল্পনিক দলের নেতা?","তার কি কোনো বিখ্যাত প্রতিদ্বন্দ্বী আছে?"],
+generic:["এটি কি বাস্তব, নাকি কাল্পনিক?","এটি কি বাংলাদেশে পরিচিত?","এটি কি অন্য দেশেও পরিচিত?","এটি কি দৈনন্দিন জীবনের সঙ্গে যুক্ত?","এটি কি সাধারণত বড় আকারের?","এটি কি ছোট আকারেরও হতে পারে?","এটি কি মানুষ ব্যবহার করে?","এটি কি বিনোদনের সঙ্গে যুক্ত?","এটি কি বিশেষ কোনো দক্ষতা চায়?","এটি কি দলবদ্ধভাবে করা হয়?","এটি কি ঘরের বাইরে বেশি দেখা যায়?","এটি কি শিশুদের পরিচিত?","এটি কি অনেক আগে থেকেই পরিচিত?","এটি কি আধুনিক সময়ের সঙ্গে যুক্ত?","এটি কি জনপ্রিয় সংস্কৃতির অংশ?","এটি কি কোনো নির্দিষ্ট জায়গার সঙ্গে সম্পর্কিত?","এটি কি বিশেষ অনুষ্ঠানে দেখা যায়?","এটি কি ছবি বা ভিডিওতে দেখা যায়?","এটি কি অনেকের পছন্দের?","এটি কি সহজে চেনা যায়?","এটি কি অন্য কিছুর সঙ্গে জোড়া লাগে?","এটি কি একাধিক ধরনের হতে পারে?","এটি কি বিশেষ কোনো নিয়মের মধ্যে পড়ে?","এটি কি খুব পরিচিত নাম?","এটি কি মানুষের কাজে লাগে?"]
+};
+const SPY=`<svg viewBox="0 0 200 200" width="190" role="img" aria-label="spy">
+<circle cx="100" cy="100" r="98" fill="#f2b134"/>
+<path d="M38 188Q45 122 100 120Q155 122 162 188Q100 212 38 188" fill="#26333d"/>
+<path d="M72 126L100 172L128 126L112 122H88Z" fill="#f4efe2"/><path d="M96 130h8l5 34-9 12-9-12z" fill="#e4574c"/>
+<circle cx="100" cy="95" r="34" fill="#d9a47c"/>
+<path d="M66 84h68v12q-12 14-30 0h-8q-18 14-30 0z" fill="#111a20"/>
+<path d="M62 68Q68 24 100 32Q132 24 138 68Z" fill="#26333d"/><path d="M63 57h74l2 12H61z" fill="#e4574c"/><ellipse cx="100" cy="70" rx="62" ry="10" fill="#1b252d"/>
+<circle cx="150" cy="135" r="22" fill="#cfeaf0" fill-opacity=".75" stroke="#111a20" stroke-width="7"/><path d="M164 152l20 24" stroke="#111a20" stroke-width="10" stroke-linecap="round"/></svg>`;
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(){try{localStorage.setItem('spy',JSON.stringify(S));return true}catch(e){alert(T('জায়গা শেষ, কিছু ছবি মুছুন','Storage full, delete some photos'))}}
+const S=load('spy',{lang:'bn',names:['','',''],spies:1,mins:5,pic:1,cats:['food'],custom:[],score:{}});
+S.cats=(S.cats||[]).filter(x=>x!=='bangladesh'&&x!=='marvel'&&x!=='people');if((load('spy',{}).cats||[]).some(x=>['marvel','people'].includes(x))&&!S.cats.includes('character'))S.cats.push('character');
+let G,timer;
+const T=(b,e)=>S.lang=='bn'?b:e;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=i=>document.getElementById(i);
+let goBack=null;
+const show=(h,b)=>{clearInterval(timer);goBack=b||null;$('app').innerHTML=(b?`<div class="row">${btn(T('← ফিরে যান','← Back'),'goBack()')}<span></span></div>`:'')+h;scrollTo(0,0)};
+function quit(){if(confirm(T('খেলা ছেড়ে হোমে যাবেন?','Leave the game and go home?')))home();}
+const App=window.Capacitor?.Plugins?.App;
+App?.addListener('backButton',()=>goBack?goBack():App.exitApp());
+const btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
+const cats=()=>Object.entries(BASE).map(([id,c])=>({id,name:T(c[0],c[1]),items:c[2].split(';').map(x=>{const e=x.match(/^[^\u0980-\u09FF]+/)[0],[b,n]=x.slice(e.length).split(',');return{e,w:T(b,n)}})}))
+ .concat(S.custom.map(c=>({id:c.id,name:c.name,items:c.items,mine:1})));
+function home(){
+ const all=cats();
+ show(`<div class="row"><span></span>${btn(T('English','বাংলা'),"S.lang=T('en','bn');save();home()")}</div>
+ ${SPY}<h1>${T('স্পাই গেম','Spy Game')}</h1><small>Version 4</small>
+ <h3>${T('খেলোয়াড়','Players')}</h3>
+ ${S.names.map((n,i)=>`<div class="row"><input value="${esc(n)}" placeholder="${T('খেলোয়াড় ','Player ')}${i+1}" oninput="S.names[${i}]=this.value;save()">${S.names.length>3?btn('✕',`S.names.splice(${i},1);save();home()`):''}</div>`).join('')}
+ ${btn(T('+ খেলোয়াড় যোগ','+ Add player'),"S.names.push('');save();home()")}
+ <h3>${T('ক্যাটাগরি','Categories')}</h3><div class="chips">
+ ${all.map(c=>btn(esc(c.name),`pick('${c.id}')`,S.cats.includes(c.id)?'on':'')).join('')}
+ ${btn(T('সব একসাথে','All'),'S.cats=cats().map(c=>c.id);save();home()')}
+ ${btn(T('⚙ নিজের ক্যাটাগরি','⚙ My categories'),'mine()')}</div>
+ <h3>${T('সেটিং','Settings')}</h3>
+ <div class="row">${T('স্পাই সংখ্যা','Spies')}<span>${btn('−','step("spies",-1)')} <b>${S.spies}</b> ${btn('+','step("spies",1)')}</span></div>
+ <div class="row">${T('সময় (মিনিট)','Minutes')}<span>${btn('−','step("mins",-1)')} <b>${S.mins}</b> ${btn('+','step("mins",1)')}</span></div>
+ <div class="row">${T('কার্ডে ছবি','Show pictures')}${btn(S.pic?T('চালু','On'):T('বন্ধ','Off'),'S.pic^=1;save();home()',S.pic?'on':'')}</div>
+ ${btn(T('খেলা শুরু','Start game'),'start()','big')}
+ ${Object.keys(S.score).length?`<h3>${T('স্কোর','Scores')}</h3>${scores()}${btn(T('স্কোর মুছুন','Reset scores'),'S.score={};save();home()')}`:''}`);
+}
+const scores=()=>Object.entries(S.score).sort((a,b)=>b[1]-a[1]).map(([n,p])=>`<div class="row"><span>${esc(n)}</span><b>${p}</b></div>`).join('');
+function pick(id){S.cats=S.cats.includes(id)?S.cats.filter(x=>x!=id):[...S.cats,id];save();home()}
+function step(k,d){const max=k=='spies'?Math.max(1,Math.floor((S.names.length-1)/2)):20;S[k]=Math.min(max,Math.max(1,S[k]+d));save();home()}
+const rnd=n=>Math.floor(Math.random()*n);
+function start(){
+ const pool=cats().filter(c=>S.cats.includes(c.id)).flatMap(c=>c.items.map(i=>({...i,cat:c.name,catId:c.id})));
+ if(!pool.length)return alert(T('শব্দ আছে এমন ক্যাটাগরি বাছুন','Pick a category that has items'));
+ const names=S.names.map((n,i)=>n.trim()||T('খেলোয়াড় ','Player ')+(i+1));
+ if(new Set(names).size<names.length)return alert(T('নামগুলো আলাদা দিন','Use different names'));
+ S.spies=Math.min(S.spies,Math.floor((names.length-1)/2));
+ // আগের রাউন্ডের স্পাইদের সম্ভব হলে এবার বাদ দিয়ে বাছাই করা হবে।
+ const previous=new Set((S.lastSpyNames||[]).map(n=>names.indexOf(n)).filter(i=>i>=0));
+ let candidates=names.map((_,i)=>i).filter(i=>!previous.has(i));
+ if(candidates.length<S.spies)candidates=names.map((_,i)=>i);
+ for(let i=candidates.length-1;i>0;i--){const j=rnd(i+1);[candidates[i],candidates[j]]=[candidates[j],candidates[i]]}
+ const spies=new Set(candidates.slice(0,S.spies));
+ S.lastSpyNames=[...spies].map(i=>names[i]);save();
+ G={names,spies,item:pool[rnd(pool.length)],i:0,sel:new Set()};closed();
+}
+function closed(){
+ show(`<small>${G.i+1} / ${G.names.length}</small><h2>${T('ফোনটি দিন','Pass the phone to')}</h2><h1>${esc(G.names[G.i])}</h1>
+ <div class="file"><div class="em">🔒</div><p>${T('অন্য কেউ যেন না দেখে','Make sure nobody else can see')}</p></div>${btn('Open','opened()','big')}`,quit);
+}
+const pictureOf=x=>x.img?`<img src="${x.img}" alt="">`:x.e?`<div class="em">${x.e}</div>`:'';
+function opened(){
+ const x=G.item;
+ show(`<h2>${esc(G.names[G.i])}</h2><div class="file">${G.spies.has(G.i)
+ ?`${SPY}<div class="word spy">${T('তুমি স্পাই','You are the spy')}</div>`
+ :`${S.pic||!x.w?pictureOf(x):''}<div class="word">${esc(x.w)}</div><small>${esc(x.cat)}</small>`}</div>${btn('Close','next()','big')}`,quit);
+}
+function next(){++G.i<G.names.length?closed():talk()}
+const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function shuffled(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=rnd(i+1);[x[i],x[j]]=[x[j],x[i]]}return x}
+function nextQuestion(){
+ if(!G.questionDeck||!G.questionDeck.length)G.questionDeck=shuffled(QUESTION_BANK[G.item.catId]||QUESTION_BANK.generic);
+ G.currentQuestion=G.questionDeck.pop();
+}
+function talk(){
+ let left=S.mins*60,end=Date.now()+left*1000;
+ G.questionDeck=shuffled(QUESTION_BANK[G.item.catId]||QUESTION_BANK.generic);
+ nextQuestion();
+ show(`<h2>${T('আলোচনা শুরু','Start talking')}</h2>
+ <p>${T('প্রশ্নটি সবাইকে উদ্দেশ্য করে করুন','Ask this question to the group')}</p>
+ <div class="file" style="min-height:150px"><small>${T('র‍্যান্ডম প্রশ্ন','Random question')}</small><div class="word" id="question" style="font-size:23px">${esc(G.currentQuestion)}</div></div>
+ ${btn(T('🔄 পরের প্রশ্ন','🔄 Next question'),'nextQuestionUI()')}
+ <p>${T('প্রথম প্রশ্ন করবেন','First question by')} <b>${esc(G.names[rnd(G.names.length)])}</b></p>
+ <div class="time" id="t">${clock(left)}</div>${btn(T('ভোট দিন','Vote now'),'vote()','big')}`,quit);
+ timer=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));$('t').textContent=clock(left);if(!left){clearInterval(timer);navigator.vibrate?.(800);vote()}},500);
+}
+function nextQuestionUI(){nextQuestion();const q=$('question');if(q)q.textContent=G.currentQuestion;}
+
+function vote(){
+ show(`<h2>${T('কাকে স্পাই মনে হয়?','Who is the spy?')}</h2><small>${T('সবাই মিলে ঠিক করুন:','Decide together:')} ${G.spies.size}</small>
+ ${G.names.map((n,i)=>btn(esc(n),`sel(${i})`,'big'+(G.sel.has(i)?'':' file-btn'))).join('')}
+ ${btn(T('ফলাফল দেখুন','Reveal'),'reveal()','big')}`,quit);
+ document.querySelectorAll('.file-btn').forEach(b=>{b.style.background='var(--card)';b.style.color='var(--ink)'});
+}
+function sel(i){G.sel.has(i)?G.sel.delete(i):G.sel.size<G.spies.size?G.sel.add(i):G.spies.size==1&&(G.sel=new Set([i]));vote()}
+function reveal(){
+ if(G.sel.size<G.spies.size)return alert(T('আগে বাছুন','Select first'));
+ const caught=[...G.sel].every(i=>G.spies.has(i));
+ show(`${SPY}<h2>${T('স্পাই ছিল','The spy was')}</h2><h1 class="spy">${[...G.spies].map(i=>esc(G.names[i])).join(', ')}</h1>
+ ${caught?`<p>${T('ধরা পড়েছে! স্পাই এখন শব্দটি মুখে অনুমান করুক।','Caught! The spy now guesses the word aloud.')}</p>${btn(T('স্পাই পারেনি','Spy missed it'),'finish(false)','big')}${btn(T('স্পাই পেরেছে','Spy got it'),'finish(true)','big')}`
+ :`<p>${T('স্পাই ধরা পড়েনি!','The spy escaped!')}</p>${btn(T('চালিয়ে যান','Continue'),'finish(true)','big')}`}`,quit);
+}
+function finish(spyWon){
+ G.names.forEach((n,i)=>{S.score[n]=(S.score[n]||0)+(G.spies.has(i)==spyWon?(spyWon?2:1):0)});save();
+ show(`<h1>${spyWon?T('স্পাই জিতেছে','Spy wins'):T('সবাই জিতেছে','Players win')}</h1><div class="file">${pictureOf(G.item)}<div class="word">${esc(G.item.w)}</div></div>${scores()}${btn(T('আবার খেলুন','Play again'),'start()','big')}${btn(T('হোম','Home'),'home()','big')}`,home);
+}
+function mine(){
+ show(`<h2>${T('নিজের ক্যাটাগরি','My categories')}</h2>
+ <input id="cn" placeholder="${T('নতুন ক্যাটাগরির নাম','New category name')}">${btn(T('তৈরি করুন','Create'),'addCat()','big')}
+ ${S.custom.map((c,i)=>`<h3>${esc(c.name)} (${c.items.length})</h3>
+ <div class="chips">${c.items.map((x,j)=>(x.img?`<span><img src="${x.img}" width="70" height="70" style="object-fit:cover;border-radius:10px;vertical-align:middle" onclick="rename(${i},${j})"> ${esc(x.w)} </span>`:esc(x.w))+btn('✕',`S.custom[${i}].items.splice(${j},1);save();mine()`)).join('')}</div>
+ <textarea id="w${i}" placeholder="${T('প্রতি লাইনে একটি শব্দ','One word per line')}"></textarea>${btn(T('শব্দ যোগ','Add words'),`addWords(${i})`)}
+ <p><small>${T('একসাথে অনেক ছবি বাছুন। নাম দিতে চাইলে ছবিতে চাপুন।','Pick many photos at once. Tap a photo to name it.')}</small></p><input type="file" accept="image/*" multiple onchange="addPhotos(${i},this.files)">
+ ${btn(T('ক্যাটাগরি মুছুন','Delete category'),`delCat(${i})`)}`).join('')}`,home);
+}
+function addCat(){const n=$('cn').value.trim();if(!n)return;const id='c'+Date.now();S.custom.push({id,name:n,items:[]});S.cats.push(id);save();mine()}
+function delCat(i){if(!confirm(T('মুছবেন?','Delete?')))return;S.cats=S.cats.filter(x=>x!=S.custom[i].id);S.custom.splice(i,1);save();mine()}
+function addWords(i){$('w'+i).value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(w=>S.custom[i].items.push({w}));save();mine()}
+function shrink(f){return new Promise(ok=>{const im=new Image();
+ im.onload=()=>{const k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.7))};
+ im.onerror=()=>ok(null);im.src=URL.createObjectURL(f)})}
+async function addPhotos(i,files){
+ for(const f of [...files]){const img=await shrink(f);if(!img)continue;S.custom[i].items.push({w:'',img});if(!save()){S.custom[i].items.pop();break}}
+ mine();
+}
+function rename(i,j){const x=S.custom[i].items[j],w=prompt(T('ছবির নাম','Picture name'),x.w);if(w===null)return;x.w=w.trim();save();mine()}
+home();
+</script></body></html>
